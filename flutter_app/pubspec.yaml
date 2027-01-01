@@ -18,8 +18,7 @@ flutter:
   uses-material-design: true
 flutter_launcher_icons:
   android: true
-  ios: true
-  remove_alpha_ios: true
+  ios: false
   image_path: assets/taxelea_icon.png
   adaptive_icon_background: "#000000"
   adaptive_icon_foreground: assets/taxelea_icon.png
