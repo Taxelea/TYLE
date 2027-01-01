@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../providers/store.dart';
 import '../theme/theme.dart';
 import '../widgets/dialogs.dart';
+import 'html_screen.dart';
 import 'pdf_screen.dart';
 import 'test_setup.dart';
 
@@ -20,8 +21,20 @@ class Home extends StatelessWidget {
 
   Future<void> addResource(BuildContext context, Topic t, int s) async {
     final store = context.read<Store>();
-    final r = Resource(title: '', added: today());
+    var typed = false;
     if (s == 4) {
+      final choice = await showDialog<bool>(
+        context: context,
+        builder: (c) => SimpleDialog(title: const Text('Add a test'), children: [
+          SimpleDialogOption(onPressed: () => Navigator.pop(c, false), child: const Text('Upload PDF or HTML')),
+          SimpleDialogOption(onPressed: () => Navigator.pop(c, true), child: const Text('Type questions')),
+        ]),
+      );
+      if (choice == null || !context.mounted) return;
+      typed = choice;
+    }
+    if (typed) {
+      final r = Resource(title: '', added: today());
       final title = await askText(context, 'Test name');
       if (title == null || title.isEmpty || !context.mounted) return;
       final raw = await askText(context, 'Questions, one per line',
@@ -42,15 +55,33 @@ class Home extends StatelessWidget {
       }
       if (r.questions.isEmpty) return;
       r.title = title;
-    } else if (!await store.attach(r)) {
-      return;
+      t.items[s].add(r);
+    } else {
+      t.items[s].addAll(await store.attach());
     }
-    t.items[s].add(r);
+    store.save();
+  }
+
+  static bool isHtml(Resource r) =>
+      r.path != null && (r.path!.endsWith('.html') || r.path!.endsWith('.htm'));
+
+  Future<void> remove(BuildContext context, Topic t, int s, Resource r) async {
+    final store = context.read<Store>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(title: Text('Remove ${r.title}?'), actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Remove')),
+      ]),
+    );
+    if (ok != true) return;
+    t.items[s].remove(r);
     store.save();
   }
 
   String meta(Resource r, int s) {
-    if (s == 4) return '${r.questions.length} questions, added ${r.added}';
+    if (r.path == null) return '${r.questions.length} questions, added ${r.added}';
+    if (isHtml(r)) return 'HTML, ${(r.bytes / 1048576).toStringAsFixed(1)} MB, added ${r.added}';
     final pages = r.pages == 0 ? 'open to count pages' : '${r.pages} pages';
     return '$pages, ${(r.bytes / 1048576).toStringAsFixed(1)} MB, added ${r.added}';
   }
@@ -109,7 +140,8 @@ class Home extends StatelessWidget {
                                 subtitle: Text(meta(r, s), style: tabular),
                                 trailing: r.done ? Icon(Icons.verified, color: gold(context)) : null,
                                 onTap: () => Navigator.push(context, MaterialPageRoute(
-                                    builder: (_) => s == 4 ? TestSetup(r) : PdfScreen(r))),
+                                    builder: (_) => r.path == null ? TestSetup(r) : isHtml(r) ? HtmlScreen(r) : PdfScreen(r))),
+                                onLongPress: () => remove(context, t, s, r),
                               ),
                             TextButton.icon(
                               onPressed: () => addResource(context, t, s),

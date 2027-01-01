@@ -8,25 +8,34 @@ import '../models/models.dart';
 
 String today() => DateTime.now().toIso8601String().substring(0, 10);
 
+const chapters = [
+  'Calculation Booster', 'Percentage', 'Ratio & Proportion', 'Partnership', 'Simple Interest',
+  'Compound Interest', 'Installment', 'Profit & Loss', 'Discount', 'Number System', 'LCM & HCF',
+  'Average', 'Weighted Average & Alligation', 'Time & Work', 'Time & Distance',
+  'Data Interpretation', 'Algebra', 'Equations, Surds & Indices', 'Plane Geometry',
+  'Mensuration 2D & 3D', 'Trigonometry', 'Coordinate, Stats & AP/GP/HP',
+];
+
 class Store extends ChangeNotifier {
   Store(this.prefs) {
     dark = prefs.getBool('dark') ?? true;
     final raw = prefs.getString('topics');
-    topics = raw == null
-        ? [_sample('Percentage', '25% of 240 is?', ['48', '60', '72', '96'], 1, '25% is one quarter: 240 / 4 = 60.'),
-           _sample('Profit & Loss', 'Cost 200, sale 250. Profit percent?', ['20%', '25%', '30%', '50%'], 1, '50 / 200 = 25%.'),
-           _sample('Ratio & Proportion', 'Split 100 in ratio 2:3. Smaller share?', ['20', '30', '40', '60'], 2, '2/5 of 100 = 40.')]
-        : [for (final t in jsonDecode(raw)) Topic.fromJson(t)];
+    topics = raw == null ? [] : [for (final t in jsonDecode(raw)) Topic.fromJson(t)];
+    if (!(prefs.getBool('chaptersAdded') ?? false)) {
+      // Chapters come first, in order. Existing containers and their files are kept.
+      final old = [...topics];
+      topics = [
+        for (final name in chapters)
+          old.firstWhere((t) => t.name == name, orElse: () => Topic(name)),
+        ...old.where((t) => !chapters.contains(t.name)),
+      ];
+      save();
+      prefs.setBool('chaptersAdded', true);
+    }
   }
   final SharedPreferences prefs;
   late bool dark;
   late List<Topic> topics;
-
-  static Topic _sample(String name, String q, List<String> o, int a, String why) {
-    final t = Topic(name);
-    t.items[4].add(Resource(title: 'Warm-up test', added: today(), questions: [Question(q, o, a, why)]));
-    return t;
-  }
 
   void save() {
     prefs.setBool('dark', dark);
@@ -34,17 +43,20 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Copies the chosen PDF into app storage so it survives restarts.
-  Future<bool> attach(Resource r) async {
-    final picked = await FilePicker.platform
-        .pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
-    final file = picked?.files.single;
-    if (file?.path == null) return false;
+  /// Copies the chosen PDF or HTML files into app storage so they survive restarts.
+  Future<List<Resource>> attach() async {
+    final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom, allowedExtensions: ['pdf', 'html', 'htm'], allowMultiple: true);
+    if (picked == null) return [];
     final dir = await getApplicationDocumentsDirectory();
-    final copy = await File(file!.path!)
-        .copy('${dir.path}/${DateTime.now().microsecondsSinceEpoch}.pdf');
-    r..path = copy.path..bytes = file.size..pages = 0;
-    if (r.title.isEmpty) r.title = file.name;
-    return true;
+    final added = <Resource>[];
+    for (final file in picked.files) {
+      if (file.path == null) continue;
+      final ext = file.name.split('.').last.toLowerCase();
+      final copy = await File(file.path!)
+          .copy('${dir.path}/${DateTime.now().microsecondsSinceEpoch}.$ext');
+      added.add(Resource(title: file.name, added: today(), path: copy.path, bytes: file.size));
+    }
+    return added;
   }
 }
