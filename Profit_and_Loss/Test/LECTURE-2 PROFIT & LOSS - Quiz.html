@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LECTURE-2 PROFIT &amp; LOSS</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1c2433;--mut:#6b7587;--line:#e3e8f1;--pri:#4f46e5;--pri2:#eef0ff;--ok:#16a34a;--okbg:#e8f8ee;--bad:#dc2626;--badbg:#fdecec;--warn:#d97706;--sh:0 2px 10px rgba(20,30,60,.07)}
+:root[data-t=dark]{--bg:#0f1420;--card:#171e2e;--tx:#e8ecf5;--mut:#98a2b8;--line:#263049;--pri:#8b83ff;--pri2:#232a4a;--ok:#34d27a;--okbg:#12301f;--bad:#ff6b6b;--badbg:#3a1a1f;--warn:#f0a93b;--sh:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:15px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:600;white-space:nowrap}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .25s}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.qn{background:var(--pri);color:#fff;border-radius:8px;padding:2px 10px;font-weight:700}
+.qt{font-size:17px;font-weight:500}.qt img,.ot img,.ex img{max-width:100%;height:auto}
+.qt p,.ot p,.ex p{margin:.3em 0}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin-top:10px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.opt .l{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.opt .ot{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt.sel{border-color:var(--pri);background:var(--pri2)}.opt.sel .l{background:var(--pri);border-color:var(--pri);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default;opacity:1}
+.ex{margin-top:14px;padding:12px;border-radius:12px;background:var(--pri2);border-left:4px solid var(--pri)}
+.ex b.t{display:block;font-size:13px;color:var(--pri);margin-bottom:4px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+.nav>div{max-width:760px;width:100%;display:flex;gap:8px}
+.btn{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:disabled{opacity:.4}
+.btn.m.on{border-color:var(--warn);color:var(--warn)}
+.hero{text-align:center;padding:26px 16px}.hero h2{margin:.2em 0 .4em;font-size:22px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}.stats div{background:var(--pri2);border-radius:12px;padding:10px 16px;min-width:86px}.stats b{display:block;font-size:20px;color:var(--pri)}.stats span{font-size:12px;color:var(--mut)}
+.modes{display:grid;gap:10px;margin-top:16px}.modes .btn{text-align:left;padding:14px}.modes small{display:block;font-weight:400;color:var(--mut)}
+.pal{display:none;position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.45)}.pal.on{display:block}
+.pal>div{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:8px 0 14px}
+.grid button{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.grid .a{background:var(--pri);color:#fff;border-color:var(--pri)}.grid .r{border-color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn)}
+.grid .c{border-color:var(--pri);color:var(--pri)}.grid .ok{background:var(--ok);border-color:var(--ok);color:#fff}.grid .bad{background:var(--bad);border-color:var(--bad);color:#fff}.grid .sk{background:var(--card);color:var(--mut)}
+.sec{font-size:13px;color:var(--mut);font-weight:600;margin-top:6px}
+.score{text-align:center}.score .big{font-size:44px;font-weight:800;color:var(--pri);line-height:1.1}
+.tabs{display:flex;gap:8px;margin:6px 0 14px}.tabs button{flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14px}.tabs .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.sk{background:var(--line);color:var(--mut)}
+</style></head><body>
+<div class="top"><h1 id="ttl"></h1><span class="chip" id="tm" hidden>00:00</span><button class="ib" id="th" title="Theme">🌓</button><button class="ib" id="pb" hidden>☰</button></div>
+<div class="bar"><i id="pg"></i></div>
+<div class="wrap" id="app"></div>
+<div class="nav" id="nav" hidden><div id="navi"></div></div>
+<div class="pal" id="pal"><div id="pali"></div></div>
+<script id="qd" type="application/json">{"quiz_id": "2116", "title": "LECTURE-2 PROFIT \u0026 LOSS", "course_id": "114", "total_questions": 7, "sections": [{"name": "Section 0", "questions": [{"q_no": 1, "question_id": "67589", "question_type": "", "question_text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003eThe cost price of two articles, A and B, is in the ratio 4 : 5. Article A is sold at a profit of 20% and Article B is sold at a loss of 10%. If the difference between their selling prices is ₹560, find the total cost price of both articles.\u003c/span\u003e\u003cbr\u003e\u003cspan\u003eदो वस्तुओं, A और B, का क्रय मूल्य 4 : 5 के अनुपात में है। वस्तु A को 20% के लाभ पर और वस्तु B को 10% की हानि पर बेचा जाता है। यदि उनके विक्रय मूल्यों के बीच का अंतर ₹560 है, तो दोनों वस्तुओं का कुल क्रय मूल्य ज्ञात कीजिए।\u003c/span\u003e\u003c/p\u003e", "options": [{"index": 1, "text_html": "\u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹16,500\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 2, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹16,800\u003c/span\u003e\u003c/p\u003e", "is_correct": true}, {"index": 3, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹18,200\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 4, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹12,700\u003c/span\u003e\u003c/p\u003e", "is_correct": false}], "correct_indexes": [2], "explanation_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cbody\u003e\u003c/body\u003e", "marks": 1.0, "negative_marks": 0.0}, {"q_no": 2, "question_id": "67590", "question_type": "", "question_text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003eThe producer makes a profit of 15% by selling the product to the wholesaler. The wholesaler sells it to the retailer making 10% profit. The retailer sells it to the consumer for ₹12,903 making a profit of 2%. Find the cost of production of the product.\u003c/span\u003e\u003cbr\u003e\u003cspan\u003eउत्पादक, उत्पाद को थोक विक्रेता को बेचकर 15% का लाभ कमाता है। थोक विक्रेता इसे खुदरा विक्रेता को बेचता है और 10% का लाभ कमाता है। खुदरा विक्रेता इसे उपभोक्ता को ₹12,903 में बेचता है और 2% का लाभ कमाता है। उत्पाद के उत्पादन की लागत ज्ञात कीजिए।\u003c/span\u003e\u003c/p\u003e", "options": [{"index": 1, "text_html": "\u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹20,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 2, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹40,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 3, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹10,000\u003c/span\u003e\u003c/p\u003e", "is_correct": true}, {"index": 4, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹60,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}], "correct_indexes": [3], "explanation_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cbody\u003e\u003c/body\u003e", "marks": 1.0, "negative_marks": 0.0}, {"q_no": 3, "question_id": "67591", "question_type": "", "question_text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003eAn item is sold by a manufacturer to a wholesaler at a profit of 10%. Then it is sold by the wholesaler to a retailer at a profit of 20%. The retailer again sells the item to a customer for ₹56,100 at a loss of 15%. Find the cost price of the item to the manufacturer.\u003c/span\u003e\u003cbr\u003e\u003cspan\u003eएक निर्माता किसी वस्तु को एक थोक विक्रेता को 10% के लाभ पर बेचता है। फिर थोक विक्रेता उसे एक खुदरा विक्रेता को 20% के लाभ पर बेचता है। खुदरा विक्रेता उस वस्तु को फिर से एक ग्राहक को ₹56,100 में 15% की हानि पर बेच देता है। निर्माता के लिए उस वस्तु का क्रय मूल्य ज्ञात कीजिए।\u003c/span\u003e\u003c/p\u003e", "options": [{"index": 1, "text_html": "\u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹60,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 2, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹70,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 3, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹50,000\u003c/span\u003e\u003c/p\u003e", "is_correct": true}, {"index": 4, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹80,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}], "correct_indexes": [3], "explanation_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cbody\u003e\u003c/body\u003e", "marks": 1.0, "negative_marks": 0.0}, {"q_no": 4, "question_id": "67592", "question_type": "", "question_text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003eA manufacturer sells a machine to a wholesaler with a profit margin of 10%. The wholesaler subsequently sells the machine to a retailer, earning a profit of 20%. The retailer discovers that the machine is slightly damaged and, as a result, sells it to a customer at a loss of 5% for ₹25,080. Determine the original manufacturing cost of the machine.\u003c/span\u003e\u003cbr\u003e\u003cspan\u003eएक निर्माता एक मशीन को एक थोक विक्रेता को 10% लाभ पर बेचता है। थोक विक्रेता आगे उसी मशीन को एक खुदरा विक्रेता को 20% लाभ पर बेचता है। खुदरा विक्रेता को पता चलता है कि मशीन थोड़ी क्षतिग्रस्त है और वह इसे एक ग्राहक को 5% हानि पर ₹25,080 में बेचता है। मशीन का मूल निर्माण लागत ज्ञात कीजिए।\u003c/span\u003e\u003c/p\u003e", "options": [{"index": 1, "text_html": "\u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹40,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 2, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹60,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 3, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹80,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 4, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹20,000\u003c/span\u003e\u003c/p\u003e", "is_correct": true}], "correct_indexes": [4], "explanation_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cbody\u003e\u003c/body\u003e", "marks": 1.0, "negative_marks": 0.0}, {"q_no": 5, "question_id": "67593", "question_type": "", "question_text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003eA home décor exporter sent a fragile mirror set worth an unknown amount. During international transit, part of the packaging was damaged, requiring a ₹500 repacking cost. The buyer agreed to pay ₹20,000, and the seller claimed a 25% profit on his total investment, including the repacking cost. What was the original cost of the goods before repacking?\u003c/span\u003e\u003cbr\u003e\u003cspan\u003eएक गृह सज्जा निर्यातक ने एक नाजुक मिरर सेट भेजा जिसकी वास्तविक लागत ज्ञात नहीं थी। अंतर्राष्ट्रीय परिवहन के दौरान कुछ पैकिंग क्षतिग्रस्त हो गई, जिसके कारण ₹500 का पुन: पैकिंग व्यय हुआ। क्रेता ने ₹20,000 भुगतान करने पर सहमति जताई और विक्रेता ने कुल निवेश (जिसमें पुन: पैकिंग लागत शामिल थी) पर 25% लाभ का दावा किया। तो पुन: पैकिंग से पूर्व वस्तुओं की वास्तविक लागत क्या होगी?\u003c/span\u003e\u003c/p\u003e", "options": [{"index": 1, "text_html": "\u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹15,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 2, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹15,500\u003c/span\u003e\u003c/p\u003e", "is_correct": true}, {"index": 3, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹16,000\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 4, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e₹16,500\u003c/span\u003e\u003c/p\u003e", "is_correct": false}], "correct_indexes": [2], "explanation_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cbody\u003e\u003c/body\u003e", "marks": 1.0, "negative_marks": 0.0}, {"q_no": 6, "question_id": "67594", "question_type": "", "question_text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003eGiven that the cost price of 15 pens equals the selling price of 20 pens, determine the percentage loss incurred.\u003c/span\u003e\u003cbr\u003e\u003cspan\u003eयह देखते हुए कि 15 पेनों का क्रय मूल्य 20 पेनों के विक्रय मूल्य के बराबर है, हुई हानि का प्रतिशत ज्ञात कीजिए।\u003c/span\u003e\u003c/p\u003e", "options": [{"index": 1, "text_html": "\u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e45%\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 2, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e35%\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 3, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e25%\u003c/span\u003e\u003c/p\u003e", "is_correct": true}, {"index": 4, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e55%\u003c/span\u003e\u003c/p\u003e", "is_correct": false}], "correct_indexes": [3], "explanation_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cbody\u003e\u003c/body\u003e", "marks": 1.0, "negative_marks": 0.0}, {"q_no": 7, "question_id": "67595", "question_type": "", "question_text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003eGiven that the cost price of 20 items equals the selling price of x items, and the profit percentage is 25%, determine the value of x.\u003c/span\u003e\u003cbr\u003e\u003cspan\u003eयह देखते हुए कि 20 वस्तुओं का क्रय मूल्य x वस्तुओं के विक्रय मूल्य के बराबर है, और लाभ प्रतिशत 25% है, x का मान ज्ञात कीजिए।\u003c/span\u003e\u003c/p\u003e", "options": [{"index": 1, "text_html": "\u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e14\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 2, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e16\u003c/span\u003e\u003c/p\u003e", "is_correct": true}, {"index": 3, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e12\u003c/span\u003e\u003c/p\u003e", "is_correct": false}, {"index": 4, "text_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cp style=\"margin-top:0pt;margin-bottom:0pt;page-break-after:avoid;font-size:12pt\"\u003e\u003cspan\u003e18\u003c/span\u003e\u003c/p\u003e", "is_correct": false}], "correct_indexes": [2], "explanation_html": "\u003cstyle\u003e *{overflow-wrap: break-word;} \u003c/style\u003e \u003cbody\u003e\u003c/body\u003e", "marks": 1.0, "negative_marks": 0.0}]}]}</script>
+<script>
+(()=>{
+const D=JSON.parse(document.getElementById('qd').textContent);
+const $=s=>document.querySelector(s), L='ABCDEFGHIJ';
+const clean=h=>(h||'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<\/?(?:html|body|head)[^>]*>/gi,'').replace(/(^|[;"'\s])(?:background(?:-color)?|color)\s*:\s*[^;"'>]*;?/gi,'$1').replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*')/gi,'');
+const hasTxt=h=>/<img/i.test(h)||h.replace(/<[^>]+>|&nbsp;|&emsp;|\s/g,'').length>0;
+const Q=[];D.sections.forEach(s=>s.questions.forEach(q=>Q.push(Object.assign({sec:s.name},q))));
+const N=Q.length, TOT=Q.reduce((a,q)=>a+(+q.marks||1),0), NEG=Q.some(q=>+q.negative_marks>0);
+const KEY='cq_'+D.quiz_id;
+let S={mode:null,cur:0,ans:{},rev:{},done:false,t0:0,el:0};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null'); if(x&&x.mode&&x.cur<N) S=x;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+$('#ttl').textContent=D.title; document.title=D.title;
+const root=document.documentElement;
+try{const t=localStorage.getItem('cq_theme'); if(t) root.dataset.t=t; else if(matchMedia('(prefers-color-scheme:dark)').matches) root.dataset.t='dark';}catch(e){}
+$('#th').onclick=()=>{root.dataset.t=root.dataset.t==='dark'?'light':'dark'; try{localStorage.setItem('cq_theme',root.dataset.t)}catch(e){}};
+const isOk=(q,a)=>{const c=[...q.correct_indexes].sort().join(),u=[...(a||[])].sort().join();return a&&a.length&&c===u};
+const st=i=>{const q=Q[i],a=S.ans[i];if(!a||!a.length)return'sk';return isOk(q,a)?'ok':'bad'};
+function score(){let sc=0,ok=0,bad=0,sk=0;Q.forEach((q,i)=>{const s=st(i);if(s==='ok'){ok++;sc+=+q.marks||1}else if(s==='bad'){bad++;sc-=+q.negative_marks||0}else sk++});return{sc:Math.round(sc*100)/100,ok,bad,sk}}
+const fmt=s=>{s=Math.max(0,s|0);const m=s/60|0;return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+let tmr=null,reviewDraw=null;
+function tick(){const e=S.el+(Date.now()-S.t0)/1000;$('#tm').textContent=fmt(e)}
+function startTimer(){S.t0=Date.now();$('#tm').hidden=false;clearInterval(tmr);tmr=setInterval(tick,1000);tick()}
+function stopTimer(){clearInterval(tmr);S.el+=(Date.now()-S.t0)/1000;S.t0=Date.now()}
+function optHtml(q,i,review){
+  const a=S.ans[i]||[],practice=S.mode==='practice',lock=review||(practice&&a.length&&!q.multi);
+  let h='';
+  q.options.forEach(o=>{
+    let c='opt';
+    const picked=a.includes(o.index),right=q.correct_indexes.includes(o.index);
+    if(review||(practice&&a.length)){ if(right)c+=' ok'; else if(picked)c+=' bad'; }
+    else if(picked)c+=' sel';
+    h+=`<button class="${c}" data-i="${o.index}" ${lock?'disabled':''}><span class="l">${L[o.index-1]||o.index}</span><span class="ot">${clean(o.text_html)}</span></button>`;
+  });return h;
+}
+function exHtml(q){const e=clean(q.explanation_html);return hasTxt(e)?`<div class="ex"><b class="t">💡 Solution</b><div>${e}</div></div>`:''}
+function home(){
+  $('#nav').hidden=true;$('#pb').hidden=true;$('#tm').hidden=true;$('#pg').style.width='0';
+  $('#app').innerHTML=`<div class="card hero"><div style="font-size:40px">📝</div><h2></h2>
+  <div class="stats"><div><b>${N}</b><span>Questions</span></div><div><b>${TOT}</b><span>Total marks</span></div>${NEG?'<div><b>−</b><span>Negative marking</span></div>':''}</div>
+  <div class="modes"><button class="btn p" id="m1">📖 Practice mode<small>Answer → instant result + solution</small></button>
+  <button class="btn" id="m2">⏱ Test mode<small>Attempt all, submit, then see score &amp; review</small></button></div></div>`;
+  $('#app h2').textContent=D.title;
+  $('#m1').onclick=()=>begin('practice');$('#m2').onclick=()=>begin('test');
+}
+function begin(m){S={mode:m,cur:0,ans:{},rev:{},done:false,t0:0,el:0};startTimer();save();show()}
+function show(){
+  if(S.done)return result();
+  const i=S.cur,q=Q[i],practice=S.mode==='practice',a=S.ans[i]||[];
+  q.multi=q.correct_indexes.length>1;
+  $('#pb').hidden=false;$('#nav').hidden=false;$('#tm').hidden=false;
+  $('#pg').style.width=((i+1)/N*100)+'%';
+  const secs=new Set(Q.map(x=>x.sec)).size>1;
+  $('#app').innerHTML=`<div class="card"><div class="qh"><span class="qn">Q${i+1}/${N}</span>${secs?`<span>${q.sec}</span>`:''}<span>+${+q.marks||1}${+q.negative_marks?` / −${+q.negative_marks}`:''}</span>${q.multi?'<span class="chip">Multiple correct</span>':''}</div>
+  <div class="qt">${clean(q.question_text_html)}</div><div id="ops">${optHtml(q,i,false)}</div><div id="exp">${practice&&a.length?exHtml(q):''}</div></div>`;
+  $('#ops').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;pick(i,+b.dataset.i)};
+  const last=i===N-1;
+  $('#navi').innerHTML=`<button class="btn" id="pv" ${i?'':'disabled'}>◀</button>${practice?'':`<button class="btn m ${S.rev[i]?'on':''}" id="mk">⚑ Review</button>`}<button class="btn ${last?'g':'p'}" id="nx">${last?(practice?'Finish ✓':'Submit ✓'):'Next ▶'}</button>`;
+  $('#pv').onclick=()=>go(i-1);
+  if($('#mk'))$('#mk').onclick=()=>{S.rev[i]=!S.rev[i];save();$('#mk').classList.toggle('on')};
+  $('#nx').onclick=()=>last?finish():go(i+1);
+  scrollTo(0,0);
+}
+function pick(i,idx){
+  const q=Q[i];let a=S.ans[i]||[];
+  if(q.multi){a=a.includes(idx)?a.filter(x=>x!==idx):[...a,idx]}
+  else a=(S.mode==='test'&&a[0]===idx)?[]:[idx];
+  S.ans[i]=a;save();
+  $('#ops').innerHTML=optHtml(q,i,false);
+  if(S.mode==='practice'&&a.length&&!q.multi)$('#exp').innerHTML=exHtml(q);
+}
+function go(i){S.cur=Math.min(N-1,Math.max(0,i));save();show()}
+function finish(){
+  const un=Q.filter((_,i)=>!(S.ans[i]||[]).length).length;
+  if(S.mode==='test'&&un&&!confirm(un+' question(s) unattempted. Submit anyway?'))return;
+  S.done=true;stopTimer();save();result();
+}
+function result(){
+  $('#nav').hidden=true;$('#pg').style.width='100%';$('#pb').hidden=false;
+  const r=score(),acc=(r.ok+r.bad)?Math.round(r.ok/(r.ok+r.bad)*100):0;
+  $('#app').innerHTML=`<div class="card score"><div style="font-size:13px;color:var(--mut)">Your score</div><div class="big">${r.sc}<span style="font-size:20px;color:var(--mut)"> / ${TOT}</span></div>
+  <div class="stats"><div><b style="color:var(--ok)">${r.ok}</b><span>Correct</span></div><div><b style="color:var(--bad)">${r.bad}</b><span>Wrong</span></div><div><b style="color:var(--mut)">${r.sk}</b><span>Skipped</span></div><div><b>${acc}%</b><span>Accuracy</span></div><div><b>${fmt(S.el)}</b><span>Time</span></div></div>
+  <button class="btn p" id="rt" style="width:100%">↻ Retry</button></div>
+  <div class="tabs" id="tb"><button class="on" data-f="all">All</button><button data-f="bad">Wrong</button><button data-f="sk">Skipped</button><button data-f="ok">Correct</button></div><div id="rv"></div>`;
+  $('#rt').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){};home()};
+  // review: show user's wrong pick in red, correct in green
+  const reviewOpts=(q,i)=>{const a=S.ans[i]||[];return q.options.map(o=>{const right=q.correct_indexes.includes(o.index),pk=a.includes(o.index);const c='opt'+(right?' ok':(pk?' bad':''));return `<button class="${c}" disabled><span class="l">${L[o.index-1]||o.index}</span><span class="ot">${clean(o.text_html)}${pk?' <small style="color:var(--mut)">(your answer)</small>':''}</span></button>`}).join('')};
+  reviewDraw=f=>{let h='';Q.forEach((q,i)=>{const s=st(i);if(f!=='all'&&s!==f)return;
+    h+=`<div class="card" id="rq${i}"><div class="qh"><span class="qn">Q${i+1}</span><span class="tag ${s}">${{ok:'Correct',bad:'Wrong',sk:'Skipped'}[s]}</span></div><div class="qt">${clean(q.question_text_html)}</div>${reviewOpts(q,i)}${exHtml(q)}</div>`});
+    $('#rv').innerHTML=h||'<div class="card" style="text-align:center;color:var(--mut)">Nothing here 🎉</div>'};
+  $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#tb').children].forEach(x=>x.classList.toggle('on',x===b));reviewDraw(b.dataset.f)};
+  reviewDraw('all');scrollTo(0,0);
+}
+$('#pb').onclick=()=>{
+  let h=`<b>Questions</b><div class="grid">`;
+  Q.forEach((q,i)=>{let c='';
+    if(S.done)c=st(i);
+    else{if((S.ans[i]||[]).length)c='a';if(S.rev[i])c+=' r';if(i===S.cur&&!c)c='c'}
+    h+=`<button class="${c}" data-g="${i}">${i+1}</button>`});
+  h+=`</div>`;
+  if(!S.done)h+=`<button class="btn g" id="sb" style="width:100%">${S.mode==='practice'?'Finish':'Submit'} ✓</button>`;
+  $('#pali').innerHTML=h;$('#pal').classList.add('on');
+  if($('#sb'))$('#sb').onclick=()=>{$('#pal').classList.remove('on');finish()};
+};
+$('#pal').onclick=e=>{
+  const g=e.target.closest('[data-g]');
+  if(g){const i=+g.dataset.g;$('#pal').classList.remove('on');
+    if(S.done){[...$('#tb').children].forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));reviewDraw('all');const el=document.getElementById('rq'+i);if(el)el.scrollIntoView({block:'start'});}
+    else{S.cur=i;save();show()}
+    return}
+  if(e.target.id==='pal')$('#pal').classList.remove('on');
+};
+if(S.mode){ if(S.done)result(); else {S.t0=Date.now();startTimer();show()} } else home();
+window.addEventListener('beforeunload',()=>{if(S.mode&&!S.done){stopTimer();save()}});
+})();
+</script></body></html>
